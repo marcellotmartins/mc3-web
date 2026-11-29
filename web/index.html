@@ -860,7 +860,7 @@
       <p style="margin-top:12px">Midnight Club 3: DUB Edition Remix in the browser: the Xbox game's own code, statically recompiled to C with xboxrecomp and built for WebAssembly, drawn with WebGPU (WebGL 2 as a fallback). Plays on PC, phones (touch controls) and TVs, with keyboard or controller.</p>
       <p>Online: free roam with other players in the same city, and the garage with every car and part unlocked. Your online profile is kept in this browser.</p>
       <p>You need your own copy of the game: extract your disc and serve it from your own machine with <code>tools/web_serve.py</code> or <code>web/server</code>. Nothing of the game ships with this page; saves stay in this browser.</p>
-      <p>Source: <a href="https://github.com/LeandroDettmer/mc3-web" target="_blank" rel="noopener noreferrer">github.com/LeandroDettmer/mc3-web</a>. Bugs and ideas: open an issue there; contributions by fork and pull request.</p>
+      <p>Source of this modified copy: <a href="https://github.com/marcellotmartins/mc3-web" target="_blank" rel="noopener noreferrer">github.com/marcellotmartins/mc3-web</a> (WASD default keys). Original project: <a href="https://github.com/LeandroDettmer/mc3-web" target="_blank" rel="noopener noreferrer">github.com/LeandroDettmer/mc3-web</a>. Bugs and ideas: open an issue there; contributions by fork and pull request.</p>
     </div>
     <div class="pane prose" role="tabpanel" data-pane="credits" hidden>
       <p style="margin-top:12px">mcdub3 web by Leandro Dettmer, a browser port of <a href="https://github.com/laureladastra/mcdub3-nx" target="_blank" rel="noopener noreferrer">mcdub3-nx</a> by Laure Ladastra (MIT).</p>
@@ -1525,7 +1525,22 @@
     }
     return out;
   };
-  const keymapSaved = () => { const m = store.get('keymap', {}); return m && typeof m === 'object' && !Array.isArray(m) ? m : {}; };
+  // This deploy's default layout (2026-11-29, NFS World-like): WASD drive, Space handbrake, Left Shift nitro, the arrows
+  // look around. Used while the player has saved nothing (mc3.keymap absent); Reset comes back to it. BINDS keeps the
+  // original keys: they are what sdl_keyboard.c reads, so the preset goes through the same remap table.
+  const KEY_PRESET = {
+    up: ['KeyW'], down: ['KeyS'], left: ['KeyA'], right: ['KeyD'],
+    a: ['Space'], x: ['ShiftLeft'], b: ['Backspace'], y: ['KeyV'],
+    white: ['KeyF'], black: ['KeyC'], l3: ['KeyQ'], r3: [],
+    dup: ['KeyM'], ddown: ['KeyN'], dleft: ['Comma'], dright: ['Period'],
+    rup: ['ArrowUp'], rdown: ['ArrowDown'], rleft: ['ArrowLeft'], rright: ['ArrowRight'],
+    back: ['Tab'], start: ['Enter'], chat: ['KeyT'],
+  };
+  const keymapSaved = () => {
+    const m = store.get('keymap', null);
+    if (m == null) return JSON.parse(JSON.stringify(KEY_PRESET));
+    return typeof m === 'object' && !Array.isArray(m) ? m : {};
+  };
   const bindKeys = (id, saved = keymapSaved()) => Array.isArray(saved[id]) ? saved[id].filter(c => SCAN[c]) : BINDS[id][1];
   const keyExtra = new Set();   // rebound keys the browser would act on (the GAME_KEYS check below)
   function keymapSync() {
